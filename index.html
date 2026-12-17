@@ -121,6 +121,39 @@ h2{font-size:15px;margin-bottom:10px}
 .bdg.on{display:inline-flex}
 .dotb{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 4px;border:2px solid var(--pri);line-height:1}
 .dotb.on{display:grid}
+/* ---- Dört Bağla ---- */
+.gpick{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.gpick button{border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.gpick button:active{transform:scale(.96)}
+.gst{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mut);margin:4px 0 8px}
+.gm{--c:var(--mut);background:var(--bg);border-radius:14px;padding:12px;margin-bottom:10px}
+.gm.needs{background:color-mix(in srgb,var(--pri) 8%,var(--card));box-shadow:0 0 0 2px var(--pri)}
+.gm.dead{opacity:.75}
+.gm-top{display:flex;align-items:center;gap:10px}
+.gm-top .t{flex:1;min-width:0}.gm-top .t b{display:block}.gm-top .t span{font-size:13px;color:var(--mut)}
+.gm-act{display:flex;gap:8px;margin-top:10px;align-items:center}
+.gm-act .p{flex:1;padding:10px;border:0;border-radius:10px;background:var(--pri);color:var(--onpri);font-weight:600}
+.gm-act .x,.gm-act .q{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)}
+.gleg{display:flex;justify-content:center;gap:18px;font-size:14px;margin:2px 0 10px}
+.gleg span{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px}
+.gleg span.turn{background:color-mix(in srgb,var(--pri) 14%,transparent);font-weight:700}
+.gleg i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.p1{background:#ef4444}.p2{background:#facc15}
+.gtxt{text-align:center;font-weight:700;margin:2px 0 10px;min-height:22px}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#1e40af;padding:8px;border-radius:16px;max-width:380px;margin:0 auto 14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.c4col{display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;border-radius:10px;touch-action:manipulation}
+.c4col.sel{background:rgba(255,255,255,.18)}
+.c4col:disabled{opacity:1}
+.c4cell{aspect-ratio:1;border-radius:50%;background:#0b1e5b;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);position:relative}
+.c4cell.p1{background:#ef4444;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.c4cell.p2{background:#facc15;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.c4cell.last::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid rgba(0,0,0,.45)}
+.c4cell.ghost{opacity:.5;box-shadow:none}
+.c4cell.win{animation:c4win .9s ease-in-out infinite;z-index:1}
+.c4cell.drop{animation:c4drop .55s cubic-bezier(.3,0,.6,1)}
+@keyframes c4drop{0%{transform:translateY(-420%)}60%{transform:translateY(0)}75%{transform:translateY(-14%)}100%{transform:translateY(0)}}
+@keyframes c4win{50%{transform:scale(1.18);box-shadow:0 0 14px 4px rgba(255,255,255,.8)}}
+.gbtns{max-width:380px;margin:0 auto}
 .fbox{min-height:60vh}
 .fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .fhead h2{margin:0}
@@ -288,6 +321,11 @@ h2{font-size:15px;margin-bottom:10px}
 <div class="sheet" id="fsheet"><div class="box fbox">
   <div class="fhead"><h2>👥 Arkadaşlar ve teklifler</h2><button class="x" id="fclose" aria-label="Kapat">✕</button></div>
   <div id="fbody"></div>
+</div></div>
+
+<div class="sheet" id="gsheet"><div class="box fbox">
+  <div class="fhead"><h2>🎮 Dört Bağla</h2><button class="x" id="gclose" aria-label="Kapat">✕</button></div>
+  <div id="gbody"></div>
 </div></div>
 
 <div class="sheet" id="dsheet"><div class="box">
@@ -623,7 +661,7 @@ const FIREBASE_CONFIG={
 const FB_VER="10.12.2";
 const cloudConfigured=()=>!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId);
 const cloudAvailable=()=>!!window.__CLOUD_MOCK__||cloudConfigured();
-const CL={cloud:null,user:null,fr:[],deals:[],unsub:null,tab:"deals",mode:"login",loading:false,loadErr:"",prev:0};
+const CL={cloud:null,user:null,fr:[],deals:[],games:[],unsub:null,tab:"deals",mode:"login",loading:false,loadErr:"",prev:0};
 let _cloud=null,_initP=null;
 const tms=x=>x?(x.seconds?x.seconds*1000:+x):Date.now();
 async function getCloud(){
@@ -644,12 +682,15 @@ async function getCloud(){
     requestFriend:(me,o)=>F.setDoc(F.doc(db,"friendships",[me.uid,o.uid].sort().join("_")),{members:[me.uid,o.uid],names:{[me.uid]:me.username,[o.uid]:o.username},requestedBy:me.uid,status:"pending",createdAt:F.serverTimestamp()}),
     acceptFriend:id=>F.updateDoc(F.doc(db,"friendships",id),{status:"accepted"}),
     removeFriendship:id=>F.deleteDoc(F.doc(db,"friendships",id)),
-    listen(uid,cb){let fr=[],dl=[];const push=()=>cb({friendships:fr,deals:dl});
+    listen(uid,cb){let fr=[],dl=[],gm=[];const push=()=>cb({friendships:fr,deals:dl,games:gm});
       const u1=F.onSnapshot(F.query(F.collection(db,"friendships"),F.where("members","array-contains",uid)),s=>{fr=s.docs.map(d=>({id:d.id,...d.data()}));push()},e=>cb(null,e));
       const u2=F.onSnapshot(F.query(F.collection(db,"deals"),F.where("members","array-contains",uid)),s=>{dl=s.docs.map(d=>({id:d.id,...d.data()}));push()},e=>cb(null,e));
-      return()=>{u1();u2()}},
+      const u3=F.onSnapshot(F.query(F.collection(db,"games"),F.where("members","array-contains",uid)),s=>{gm=s.docs.map(d=>({id:d.id,...d.data()}));push()},e=>{if(e&&e.code==="permission-denied"){gm=[];push()}else cb(null,e)});
+      return()=>{u1();u2();u3()}},
     createDeal:d=>F.addDoc(F.collection(db,"deals"),{...d,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()}),
-    updateDeal:(id,p)=>F.updateDoc(F.doc(db,"deals",id),{...p,updatedAt:F.serverTimestamp()})
+    updateDeal:(id,p)=>F.updateDoc(F.doc(db,"deals",id),{...p,updatedAt:F.serverTimestamp()}),
+    createGame:g=>F.addDoc(F.collection(db,"games"),{...g,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()}),
+    updateGame:(id,p)=>F.updateDoc(F.doc(db,"games",id),{...p,updatedAt:F.serverTimestamp()})
   };
 }
 function cloudErr(e){const c=(e&&e.code)||"";
@@ -672,9 +713,9 @@ function cloudInit(){
 }
 function handleAuth(u){
   if(CL.unsub){CL.unsub();CL.unsub=null}
-  CL.fr=[];CL.deals=[];CL.prev=0;CL.mode="login";
+  CL.fr=[];CL.deals=[];CL.games=[];CL.prev=0;CL.mode="login";
   if(u){CL.user=u;S.cloudUser=u.username;save();
-    CL.unsub=CL.cloud.listen(u.uid,(d,err)=>{if(err){CL.loadErr=cloudErr(err);socialRefresh();return}CL.loadErr="";CL.fr=d.friendships;CL.deals=d.deals;onData()})}
+    CL.unsub=CL.cloud.listen(u.uid,(d,err)=>{if(err){CL.loadErr=cloudErr(err);socialRefresh();return}CL.loadErr="";CL.fr=d.friendships;CL.deals=d.deals;CL.games=d.games||[];onData()})}
   else{CL.user=null;delete S.cloudUser;save();updateBadge()}
   socialRefresh();
 }
@@ -686,15 +727,17 @@ function openSocial(){
   if(!CL.cloud){CL.loading=true;renderSocial();cloudInit().catch(()=>{})}else renderSocial();
 }
 const needsMe=d=>{const me=CL.user.uid;return(d.status==="pending"&&d.to===me)||(d.status==="countered"&&d.from===me)||(d.status==="completing"&&d.completeBy!==me)};
-function badgeCounts(){if(!CL.user)return{fr:0,dl:0,total:0};const me=CL.user.uid;
-  const fr=CL.fr.filter(f=>f.status==="pending"&&f.requestedBy!==me).length,dl=CL.deals.filter(needsMe).length;return{fr,dl,total:fr+dl}}
+const gNeeds=g=>!!CL.user&&((g.status==="invited"&&g.to===CL.user.uid)||(g.status==="playing"&&g.turn===CL.user.uid));
+function badgeCounts(){if(!CL.user)return{fr:0,dl:0,gm:0,total:0};const me=CL.user.uid;
+  const fr=CL.fr.filter(f=>f.status==="pending"&&f.requestedBy!==me).length,dl=CL.deals.filter(needsMe).length,gm=CL.games.filter(gNeeds).length;return{fr,dl,gm,total:fr+dl+gm}}
 function setBadge(el,n){if(!el)return;el.textContent=n;el.classList.toggle("on",n>0)}
-function updateBadge(){const c=badgeCounts();setBadge($("bdg"),c.total);setBadge($("dotb"),c.total);setBadge($("b-deals"),c.dl);setBadge($("b-fr"),c.fr)}
+function updateBadge(){const c=badgeCounts();setBadge($("bdg"),c.total);setBadge($("dotb"),c.total);setBadge($("b-deals"),c.dl);setBadge($("b-fr"),c.fr);setBadge($("b-games"),c.gm)}
 function onData(){
   const c=badgeCounts();updateBadge();
-  if(c.total>CL.prev&&!socialOpen())toast("🔔 Yeni teklif veya arkadaşlık isteği var");
+  if(c.total>CL.prev&&!socialOpen())toast("🔔 Yeni bir isteğin var ya da sıra sende");
   CL.prev=c.total;
   if(socialOpen()){if($("tabbody"))renderLists();else renderSocial()}
+  if($("gsheet").classList.contains("on"))renderGame();
 }
 function renderSocial(){
   const b=$("fbody");
@@ -724,8 +767,8 @@ async function doAuth(){
 function renderMain(){
   const t=CL.tab;
   $("fbody").innerHTML=`<div class="fuser"><span>👤 <b>@${esc(CL.user.username)}</b></span><button class="lnk" data-act="logout">Çıkış yap</button></div>
-  <div class="seg"><button data-act="tab" data-t="deals" class="${t==="deals"?"sel":""}">Teklifler<span class="bdg" id="b-deals"></span></button><button data-act="tab" data-t="friends" class="${t==="friends"?"sel":""}">Arkadaşlar<span class="bdg" id="b-fr"></span></button></div>
-  <div id="tabbody">${t==="friends"
+  <div class="seg"><button data-act="tab" data-t="deals" class="${t==="deals"?"sel":""}">Teklifler<span class="bdg" id="b-deals"></span></button><button data-act="tab" data-t="games" class="${t==="games"?"sel":""}">Oyunlar<span class="bdg" id="b-games"></span></button><button data-act="tab" data-t="friends" class="${t==="friends"?"sel":""}">Arkadaşlar<span class="bdg" id="b-fr"></span></button></div>
+  <div id="tabbody">${t==="games"?`<div id="gpick"></div><div id="glist"></div>`:t==="friends"
     ?`<div class="frow"><input id="fuser" placeholder="Kullanıcı adı ile arkadaş ekle" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button data-act="addf">Ekle</button></div><div class="ferr" id="ferr"></div><div id="flist"></div>`
     :`<div id="dsum"></div><button class="go newb" data-act="new">＋ Yeni teklif gönder</button><div id="dlist"></div>`}</div>`;
   renderLists();
@@ -760,6 +803,7 @@ function dealCard(d){
 function renderLists(){
   updateBadge();if(!CL.user)return;
   const me=CL.user.uid;
+  if(CL.tab==="games"){renderGames();return}
   if(CL.tab==="friends"){
     const fr=CL.fr.slice().sort((a,b)=>tms(b.createdAt)-tms(a.createdAt));
     const row=(f,sub,extra)=>{const u=f.members.find(x=>x!==me),n=f.names[u]||"?";return `<div class="fr"><div class="av">${esc((n[0]||"?").toUpperCase())}</div><div class="nm"><b>@${esc(n)}</b><small>${sub}</small></div>${extra(u)}</div>`};
@@ -769,7 +813,7 @@ function renderLists(){
       (inc.length?sh("Gelen istekler",inc.length,true)+inc.map(f=>row(f,"Seni arkadaş olarak eklemek istiyor",()=>`<button class="mini p" data-act="facc" data-id="${f.id}">Kabul</button><button class="mini q" data-act="fdel" data-id="${f.id}" aria-label="Reddet">Reddet</button>`)).join(""):"")+
       (out.length?sh("Gönderilen istekler",out.length)+out.map(f=>row(f,"Cevap bekleniyor",()=>`<button class="mini" data-act="fdel" data-id="${f.id}">İptal</button>`)).join(""):"")+
       sh("Arkadaşlarım",ok.length)+
-      (ok.length?ok.map(f=>row(f,"Arkadaş",u=>`<button class="mini p" data-act="offer" data-u="${u}">Teklif gönder</button><button class="mini q" data-act="fdel" data-id="${f.id}" aria-label="Arkadaşlıktan çıkar">✕</button>`)).join(""):`<div class="fmsg">Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekle.</div>`);
+      (ok.length?ok.map(f=>row(f,"Arkadaş",u=>`<button class="mini p" data-act="offer" data-u="${u}">Teklif gönder</button><button class="mini" data-act="gnew" data-u="${u}" aria-label="Oyun oyna">🎮</button><button class="mini q" data-act="fdel" data-id="${f.id}" aria-label="Arkadaşlıktan çıkar">✕</button>`)).join(""):`<div class="fmsg">Henüz arkadaşın yok. Yukarıdan kullanıcı adıyla ekle.</div>`);
   }else{
     const all=CL.deals.slice().sort((a,b)=>tms(b.updatedAt)-tms(a.updatedAt));
     const needs=all.filter(needsMe),wait=all.filter(d=>!needsMe(d)&&["pending","countered"].includes(d.status)),act=all.filter(d=>!needsMe(d)&&["accepted","completing"].includes(d.status)),hist=all.filter(d=>["settled","declined","cancelled"].includes(d.status)).slice(0,15);
@@ -853,6 +897,108 @@ $("fbody").onclick=async e=>{
     else if(a==="offer")openDeal({friend:b.dataset.u});
     else if(a==="new")openDeal({});
     else if(a==="deal")await dealAction(b.dataset.do,id);
+    else if(a==="gnew")await newGame(b.dataset.u);
+    else if(a==="game")await gameAction(b.dataset.do,id);
+    else if(a==="ghist"){CL.showGHist=!CL.showGHist;renderLists()}
+  }catch(er){toast(cloudErr(er))}
+};
+/* ---------- Dört Bağla (sıra tabanlı, eşzamanlı olmak zorunda değil) ---------- */
+const C4E="0".repeat(42);
+function c4Drop(b,c){for(let r=5;r>=0;r--)if(b[r*7+c]==="0")return r;return -1}
+function c4Win(b){
+  const D=[[0,1],[1,0],[1,1],[1,-1]];
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const p=b[r*7+c];if(p==="0")continue;
+    for(const[dr,dc]of D){const L=[];let k=0;for(;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>5||cc<0||cc>6||b[rr*7+cc]!==p)break;L.push(rr*7+cc)}if(k===4)return L}}
+  return null}
+let GID=null,GSEL=-1,GBUSY=false;const GSEEN={};
+const GCHIP={declined:"Reddedildi",cancelled:"İptal edildi",draw:"Berabere",won:"Bitti"};
+function gameResult(g){const me=CL.user.uid;
+  if(g.status==="draw")return"🤝 Berabere";
+  if(g.status==="won")return g.winner===me?(g.resigned?"🏆 Rakip pes etti, kazandın":"🏆 Kazandın"):(g.resigned?"Pes ettin":"Kaybettin");
+  return GCHIP[g.status]||""}
+function renderGames(){
+  const me=CL.user.uid,ok=CL.fr.filter(f=>f.status==="accepted");
+  $("gpick").innerHTML=ok.length?`<div class="sh"><span>Yeni oyun başlat</span></div><div class="gpick">${ok.map(f=>{const u=f.members.find(x=>x!==me);return `<button data-act="gnew" data-u="${u}">🎮 @${esc(f.names[u]||"?")}</button>`}).join("")}</div>`
+    :`<div class="fmsg">Oyun oynamak için önce bir arkadaş ekle.<br>Arkadaşlar sekmesinden kullanıcı adıyla ekleyebilirsin.</div>`;
+  const all=CL.games.slice().sort((a,b)=>tms(b.updatedAt)-tms(a.updatedAt));
+  const live=all.filter(g=>["invited","playing"].includes(g.status)),needs=live.filter(gNeeds),wait=live.filter(g=>!gNeeds(g)),done=all.filter(g=>["won","draw"].includes(g.status)).slice(0,15);
+  const w=done.filter(g=>g.winner===me).length,l=done.filter(g=>g.status==="won"&&g.winner!==me).length,d=done.filter(g=>g.status==="draw").length;
+  const sec=(t,a,hot)=>a.length?`<div class="sh${hot?" hot":""}"><span>${t}</span><em>${a.length}</em></div>`+a.map(gameCard).join(""):"";
+  const hb=done.length?(CL.showGHist?sec("Biten oyunlar",done)+`<button class="ghost" data-act="ghist">Gizle</button>`:`<button class="ghost" data-act="ghist">Biten oyunlar (${done.length})</button>`):"";
+  $("glist").innerHTML=(done.length?`<div class="gst"><span>🏆 ${w}</span><span>😅 ${l}</span><span>🤝 ${d}</span></div>`:"")+
+    (live.length?sec("Sıra sende",needs,true)+sec("Rakibi bekleyenler",wait):`<div class="fmsg">Devam eden oyun yok. Yukarıdan bir arkadaşını seç, davet gönder. Hamleni yapıp çıkabilirsin, arkadaşın ne zaman girerse o zaman oynar.</div>`)+hb;
+}
+function gameCard(g){
+  const me=CL.user.uid,mine=g.from===me,raw=(mine?g.toName:g.fromName)||"?",nm=esc(raw),nd=gNeeds(g),dead=["won","draw","declined","cancelled"].includes(g.status);
+  const B=(t,c,a)=>`<button class="${c}" data-act="game" data-do="${a}" data-id="${g.id}">${t}</button>`;
+  let line="",pri="",sec="";
+  if(g.status==="invited"){if(mine){line="Daveti kabul etmesi bekleniyor";sec=B("İptal","x","cancel")}else{line="Seni Dört Bağla'ya davet etti";pri=B("Kabul et ve oyna","p","accept");sec=B("Reddet","x","decline")}}
+  else if(g.status==="playing"){line=nd?"Sıra sende!":"Sıra onda, bekleniyor";pri=B(nd?"Oyna":"Oyunu aç","p","open")}
+  else if(dead&&(g.status==="won"||g.status==="draw")){line=gameResult(g);pri=B("Göster","q","open")}
+  else line=GCHIP[g.status]||"";
+  const mv=g.status==="playing"?` · ${g.moves||0} hamle`:"";
+  return `<div class="gm${nd?" needs":""}${dead?" dead":""}"><div class="gm-top"><div class="av">${esc(raw[0].toUpperCase())}</div><div class="t"><b>@${nm}</b><span>${line}${mv}</span></div><span style="font-size:22px">${g.status==="playing"||g.status==="invited"?"🎮":g.status==="draw"?"🤝":g.status==="won"?(g.winner===me?"🏆":"😅"):""}</span></div>${(pri||sec)?`<div class="gm-act">${pri}${sec}</div>`:""}</div>`;
+}
+async function gameAction(a,id){
+  const g=CL.games.find(x=>x.id===id);if(!g)return;const C=CL.cloud;
+  if(a==="open"){openGame(id);return}
+  if(a==="accept"){await C.updateGame(id,{status:"playing",board:C4E,turn:g.red||g.from,moves:0,last:-1});openGame(id);return}
+  if(a==="decline"){await C.updateGame(id,{status:"declined"});return}
+  if(a==="cancel"){await C.updateGame(id,{status:"cancelled"});return}
+}
+async function newGame(u,swap){
+  const me=CL.user,f=CL.fr.find(x=>x.status==="accepted"&&x.members.includes(u));if(!f)return;
+  const ex=CL.games.find(g=>["invited","playing"].includes(g.status)&&g.members.includes(u));
+  if(ex){toast("Bu arkadaşınla zaten devam eden bir oyun var");CL.tab="games";renderMain();if(ex.status==="playing")openGame(ex.id);return}
+  const red=swap?u:me.uid;
+  await CL.cloud.createGame({type:"c4",from:me.uid,to:u,fromName:me.username,toName:f.names[u],red,members:[me.uid,u],status:"invited",board:C4E,turn:red,moves:0,last:-1,winner:null});
+  CL.tab="games";renderMain();toast("🎮 Oyun daveti gönderildi");
+}
+function openGame(id){GID=id;GSEL=-1;$("gsheet").classList.add("on");renderGame()}
+function renderGame(){
+  const g=CL.games.find(x=>x.id===GID),B=$("gbody");
+  if(!g||!CL.user){$("gsheet").classList.remove("on");return}
+  const me=CL.user.uid,mine=g.from===me,opp=(mine?g.toName:g.fromName)||"?",myP=(g.red||g.from)===me?"1":"2",board=g.board||C4E,win=c4Win(board)||[];
+  const playing=g.status==="playing",myTurn=playing&&g.turn===me;
+  const fresh=GSEEN[g.id]!==undefined&&GSEEN[g.id]!==(g.moves||0);GSEEN[g.id]=g.moves||0;
+  if(!myTurn)GSEL=-1;
+  let ghost=-1;if(GSEL>=0){const r=c4Drop(board,GSEL);if(r>=0)ghost=r*7+GSEL;else GSEL=-1}
+  let cols="";
+  for(let c=0;c<7;c++){let cells="";
+    for(let r=0;r<6;r++){const i=r*7+c,v=board[i];
+      cells+=`<div class="c4cell${v==="1"?" p1":v==="2"?" p2":""}${i===g.last?" last":""}${win.includes(i)?" win":""}${i===g.last&&fresh?" drop":""}${i===ghost?" ghost p"+myP:""}"></div>`}
+    cols+=`<button class="c4col${GSEL===c?" sel":""}" data-act="gcol" data-c="${c}" aria-label="${c+1}. sütun"${myTurn&&c4Drop(board,c)>=0?"":" disabled"}>${cells}</button>`}
+  let txt="";
+  if(g.status==="invited")txt=mine?"Davet gönderildi, @"+esc(opp)+" kabul edince başlar":"Daveti kabul edersen oyun başlar";
+  else if(playing)txt=myTurn?"Sıra sende, bir sütun seç":"@"+esc(opp)+" düşünüyor…";
+  else txt=gameResult(g);
+  const leg=`<div class="gleg"><span class="${myTurn?"turn":""}"><i class="p${myP}"></i>Sen</span><span class="${playing&&!myTurn?"turn":""}"><i class="p${myP==="1"?"2":"1"}"></i>@${esc(opp)}</span></div>`;
+  let btn="";
+  if(myTurn)btn=`<button class="go" data-act="gok"${GSEL<0?" disabled style=\"opacity:.5\"":""}>${GSEL<0?"Önce bir sütun seç":"Hamleyi onayla"}</button>`;
+  if(playing)btn+=`<button class="ghost" data-act="gresign">Pes et</button>`;
+  if(g.status==="won"||g.status==="draw")btn=`<button class="go" data-act="grematch">🔁 Rövanş (renkler değişir)</button>`;
+  B.innerHTML=`${leg}<div class="gtxt">${txt}</div><div class="c4">${cols}</div><div class="gbtns">${btn}<div class="fhint" style="text-align:center">${playing?"Bir hamle yapıp çıkabilirsin. Sıra sana gelince Oyunlar sekmesinde kırmızı rozet çıkar.":""}</div></div>`;
+}
+async function playMove(){
+  if(GBUSY||GSEL<0)return;const g=CL.games.find(x=>x.id===GID);if(!g)return;const me=CL.user.uid;
+  if(g.status!=="playing"||g.turn!==me)return;
+  const r=c4Drop(g.board,GSEL);if(r<0)return;
+  const idx=r*7+GSEL,nb=g.board.slice(0,idx)+(((g.red||g.from)===me)?"1":"2")+g.board.slice(idx+1),other=g.from===me?g.to:g.from;
+  const P={board:nb,last:idx,moves:(g.moves||0)+1,turn:other};
+  if(c4Win(nb)){P.status="won";P.winner=me;P.turn=me}else if(!nb.includes("0")){P.status="draw";P.turn=me}
+  GBUSY=true;GSEL=-1;
+  try{await CL.cloud.updateGame(g.id,P)}catch(e){toast(cloudErr(e))}
+  GBUSY=false;renderGame();
+}
+$("gclose").onclick=()=>$("gsheet").classList.remove("on");
+$("gsheet").onclick=async e=>{
+  if(e.target===$("gsheet")){$("gsheet").classList.remove("on");return}
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,g=CL.games.find(x=>x.id===GID);
+  try{
+    if(a==="gcol"){GSEL=+b.dataset.c;renderGame()}
+    else if(a==="gok")await playMove();
+    else if(a==="gresign"&&g)askConfirm("Pes etmek istiyor musun? Oyun rakibin lehine biter.",async()=>{try{await CL.cloud.updateGame(g.id,{status:"won",winner:g.from===CL.user.uid?g.to:g.from,resigned:true})}catch(er){toast(cloudErr(er))}},"Evet, pes et");
+    else if(a==="grematch"&&g){$("gsheet").classList.remove("on");await newGame(g.from===CL.user.uid?g.to:g.from,(g.red||g.from)===CL.user.uid)}
   }catch(er){toast(cloudErr(er))}
 };
 $("fclose").onclick=()=>$("fsheet").classList.remove("on");
