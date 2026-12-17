@@ -154,6 +154,25 @@ h2{font-size:15px;margin-bottom:10px}
 @keyframes c4drop{0%{transform:translateY(-420%)}60%{transform:translateY(0)}75%{transform:translateY(-14%)}100%{transform:translateY(0)}}
 @keyframes c4win{50%{transform:scale(1.18);box-shadow:0 0 14px 4px rgba(255,255,255,.8)}}
 .gbtns{max-width:380px;margin:0 auto}
+/* ---- Tebrikler ---- */
+.cg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#14b8a6,#0f766e 55%,#134e4a);color:#fff;text-align:center;padding:24px;visibility:hidden;opacity:0;transition:opacity .4s ease,visibility 0s linear .4s}
+.cg.on{visibility:visible;opacity:1;transition:opacity .4s ease}
+.cg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cg .in{position:relative;max-width:360px}
+.cg .tr{font-size:96px;line-height:1;display:inline-block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.cg.on .tr{animation:cgpop .9s cubic-bezier(.2,1.4,.3,1) both,cgbob 2.4s ease-in-out .9s infinite}
+.cg h2{font-size:34px;margin:14px 0 6px;letter-spacing:.3px}
+.cg p{font-size:17px;line-height:1.55;margin:6px 0;opacity:.95}
+.cg .ball{position:absolute;left:50%;bottom:9%;font-size:44px;animation:cgball 1.6s cubic-bezier(.3,0,.6,1) infinite}
+.cg .x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:50%}
+.cg .in>*{opacity:0;transform:translateY(16px)}
+.cg.on .in>*{animation:cgin .6s ease both}
+.cg.on .in>*:nth-child(2){animation-delay:.35s}.cg.on .in>*:nth-child(3){animation-delay:.6s}.cg.on .in>*:nth-child(4){animation-delay:.85s}
+@keyframes cgin{to{opacity:1;transform:none}}
+@keyframes cgpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes cgbob{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes cgball{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-90px)}}
+@media(prefers-reduced-motion:reduce){.cg .ball,.cg.on .tr{animation:none}}
 .fbox{min-height:60vh}
 .fhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .fhead h2{margin:0}
@@ -256,7 +275,7 @@ h2{font-size:15px;margin-bottom:10px}
 </div>
 <script>(function(){var n=document.getElementById("intro");if(!n)return;n.addEventListener("click",function(){n.classList.add("skip");setTimeout(function(){n.remove()},300)});setTimeout(function(){n.remove()},2800)})();</script>
 <header>
-  <div class="hrow"><span>💰 Harcama Takip</span><div class="mwrap"><button id="menu" aria-label="Seçenekler">⋮<span class="dotb" id="dotb"></span></button><div class="menu" id="menupop"><button id="mfriends">👥 Arkadaşlar ve teklifler<span class="bdg" id="bdg"></span></button><button id="mtheme">🎨 Tema ve renkler</button><button id="mpdf">📄 PDF olarak indir</button><button id="mexport">💾 Verileri yedekle</button><button id="mimport">📂 Yedekten geri yükle</button></div></div></div>
+  <div class="hrow"><span>💰 Harcama Takip</span><div class="mwrap"><button id="menu" aria-label="Seçenekler">⋮<span class="dotb" id="dotb"></span></button><div class="menu" id="menupop"><button id="mfriends">👥 Arkadaşlar ve teklifler<span class="bdg" id="bdg"></span></button><button id="mtheme">🎨 Tema ve renkler</button><button id="mpdf">📄 PDF olarak indir</button><button id="mexport">💾 Verileri yedekle</button><button id="mimport">📂 Yedekten geri yükle</button><button id="mcongrats">Tebrikler 🙂</button></div></div></div>
   <div class="mrow"><button id="prev">‹</button><h1 id="mname"></h1><button id="next">›</button></div>
 </header>
 <div class="wrap">
@@ -317,6 +336,11 @@ h2{font-size:15px;margin-bottom:10px}
   <button class="go" id="isave">+ Gelir ekle</button>
   <button class="ghost" id="icancel">Kapat</button>
 </div></div>
+
+<div class="cg" id="cg" role="dialog" aria-label="Tebrikler"><canvas id="cgc"></canvas><button class="x" id="cgx" aria-label="Kapat">✕</button>
+  <div class="in"><div class="tr">🏆</div><h2>Tebrikler Rana! 🎾</h2><p>Okul tenis turnuvasında <b>1. oldun!</b></p><p>Kortta herkesi geride bıraktın, seninle çok gurur duyuyorum. 💛</p></div>
+  <div class="ball">🎾</div>
+</div>
 
 <div class="sheet" id="fsheet"><div class="box fbox">
   <div class="fhead"><h2>👥 Arkadaşlar ve teklifler</h2><button class="x" id="fclose" aria-label="Kapat">✕</button></div>
@@ -1016,6 +1040,22 @@ $("menu").onclick=e=>{e.stopPropagation();menuPop.classList.toggle("on")};
 document.addEventListener("click",e=>{if(!e.target.closest(".mwrap"))closeMenu()});
 $("mtheme").onclick=()=>{closeMenu();renderTheme();$("tsheet").classList.add("on")};
 $("mpdf").onclick=()=>{closeMenu();makePdf()};
+/* ---------- Tebrikler (sürpriz) ---------- */
+(()=>{const cg=$("cg"),cv=$("cgc"),cx=cv.getContext("2d");let raf=0,P=[];
+  const COL=["#fde047","#fb7185","#60a5fa","#a3e635","#fff","#f97316","#c084fc"];
+  function size(){const d=window.devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+  function burst(n,x,y){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;P.push({x:x??Math.random()*innerWidth,y:y??-10,vx:x==null?(Math.random()-.5)*2:Math.cos(a)*v,vy:x==null?2+Math.random()*3:Math.sin(a)*v-4,w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:COL[i%COL.length],life:1})}}
+  function tick(){cx.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{p.vy+=.12;p.vx*=.995;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+    P=P.filter(p=>p.y<innerHeight+30);
+    if(cg.classList.contains("on")){if(Math.random()<.35&&!matchMedia("(prefers-reduced-motion:reduce)").matches)burst(2);raf=requestAnimationFrame(tick)}else{cx.clearRect(0,0,innerWidth,innerHeight);P=[];raf=0}}
+  function open(){size();cg.classList.add("on");P=[];if(!raf){burst(90,innerWidth/2,innerHeight*.35);raf=requestAnimationFrame(tick)}
+    setTimeout(()=>{if(cg.classList.contains("on"))burst(60,innerWidth*.2,innerHeight*.5)},700);setTimeout(()=>{if(cg.classList.contains("on"))burst(60,innerWidth*.8,innerHeight*.5)},1100)}
+  $("mcongrats").onclick=()=>{closeMenu();open()};
+  $("cgx").onclick=()=>cg.classList.remove("on");
+  cg.onclick=e=>{if(e.target===cg)cg.classList.remove("on")};
+  addEventListener("resize",()=>{if(cg.classList.contains("on"))size()});
+})();
 /* ---------- Yedekle / geri yükle (JSON) ---------- */
 function exportData(){
   try{
